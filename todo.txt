@@ -1,6 +1,9 @@
 Misc
 ----
 
+See interp_check.emx.  When omitting OutputRate, runs forever with zero
+time step increment (should default output rate to nonzero)
+
 SOFA::dtdb.c
 SOFA::gc2gde.c
 

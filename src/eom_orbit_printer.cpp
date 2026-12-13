@@ -21,6 +21,7 @@
 #include <phy_const.h>
 #include <cal_julian_date.h>
 #include <astro_ephemeris.h>
+#include <astro_keplerian.h>
 
 #include <eom_command.h>
 #include <eom_config.h>
@@ -46,11 +47,16 @@ EomOrbitPrinter::EomOrbitPrinter(std::deque<std::string>& tokens,
     throw std::invalid_argument("EomOrbitPrinter::EomOrbitPrinter() "s +
                                 "Invalid orbit name " + m_orbit_name);
   }
+  m_cartesian = true;
   if (tokens[0] == "ECI") {
     m_frame = eom::EphemFrame::eci;
     tokens.pop_front();
   } else if (tokens[0] == "ECF") {
     m_frame = eom::EphemFrame::ecf;
+    tokens.pop_front();
+  } else if (tokens[0] == "OE") {
+    m_frame = eom::EphemFrame::eci;
+    m_cartesian = false;
     tokens.pop_front();
   } else {
     throw std::invalid_argument("EomOrbitPrinter::EomOrbitPrinter() "s +
@@ -91,18 +97,25 @@ void EomOrbitPrinter::execute() const
     unsigned long int nrec {static_cast<unsigned long int>(tot_time/dt) + 1L};
 
       // Function header
-    fout << "function [gxh, tpv] = " << m_func_name;
+    fout << "function [gxh, state] = " << m_func_name;
     fout << "\n% Orbit is an EOM generated Matlab/Octave function that";
     fout << "\n% plots a 3D orbit trace in ECI or ECF coordinates";
     fout << "\n%";
     fout << "\n% Outputs:";
-    fout << "\n%   gxh  Graphics handle to new image";
-    fout << "\n%   tpv  Nx7 matrix of time, pos, vel, in ECI or ECF";
-    fout << "\n%        coordinates, units of DU and DU/TU";
+    fout << "\n%   gxh    Graphics handle to new image";
+    fout << "\n%   state  Nx7 matrix of time, pos, vel, in ECI or ECF";
+    fout << "\n%          coordinates, units of DU and DU/TU, or orbital";
+    fout << "\n%          ECI orbital elements in DU and radians";
     fout << '\n';
 
+      // Only print OE if not Cartesian and ECI
+      // (may add support for longitude of ascending (ECF) node later)
+    bool print_oe {false};
+    if (!m_cartesian  &&  m_frame == eom::EphemFrame::eci) {
+      print_oe = true;
+    }
       // Create time and range data
-    fout << "\ntpv = [";
+    fout << "\nstate = [";
     fout << std::scientific;
     fout.precision(16);
     for (unsigned long int ii=0UL; ii<nrec; ++ii) {
@@ -112,10 +125,19 @@ void EomOrbitPrinter::execute() const
       double dtnow {ii*dt};
       fout << "\n  " << dtnow << " ";
       eom::JulianDate jdNow {m_jdStart + phy_const::day_per_tu*dtnow};
-      Eigen::Matrix<double, 6, 1> pv =
-          m_eph->getStateVector(jdNow, m_frame);
+      Eigen::Matrix<double, 6, 1> state = m_eph->getStateVector(jdNow,
+                                                                m_frame);
+      if (print_oe) {
+        eom::Keplerian kep {state};
+        state[0] = kep.getSemimajorAxis();
+        state[1] = kep.getEccentricity();
+        state[2] = kep.getInclination();
+        state[3] = kep.getRaan();
+        state[4] = kep.getArgumentOfPerigee();
+        state[5] = kep.getTrueAnomaly();
+      }
       for (int jj=0; jj<6; ++jj) {
-        fout << " " << pv(jj);
+        fout << " " << state(jj);
       }
     }
 
@@ -125,15 +147,15 @@ void EomOrbitPrinter::execute() const
       coords = "ECF";
     }
     fout << "\n];";
-    fout << "\nn = size(tpv,1);";
+    fout << "\nn = size(state,1);";
     fout << "\ngxh = figure; hold on;";
-    fout << "\nplot3(tpv(:,2), tpv(:,3), tpv(:,4), '.b');";
-    fout << "\nscatter3(tpv(1,2), tpv(1,3), tpv(1,4), 'g');";
-    fout << "\nscatter3(tpv(n,2), tpv(n,3), tpv(n,4), 'r');";
+    fout << "\nplot3(state(:,2), state(:,3), state(:,4), '.b');";
+    fout << "\nscatter3(state(1,2), state(1,3), state(1,4), 'g');";
+    fout << "\nscatter3(state(n,2), state(n,3), state(n,4), 'r');";
     fout << "\nscatter3(0, 0, 0, 'b');";
-    fout << "\nplot3(tpv(:,5), tpv(:,6), tpv(:,7), '.m');";
-    fout << "\nscatter3(tpv(1,5), tpv(1,6), tpv(1,7), 'g');";
-    fout << "\nscatter3(tpv(n,5), tpv(n,6), tpv(n,7), 'r');";
+    fout << "\nplot3(state(:,5), state(:,6), state(:,7), '.m');";
+    fout << "\nscatter3(state(1,5), state(1,6), state(1,7), 'g');";
+    fout << "\nscatter3(state(n,5), state(n,6), state(n,7), 'r');";
     fout << "\nxlabel('X, dX/dT');";
     fout << "\nylabel('Y, dY/dT');";
     fout << "\nzlabel('Z, dZ/dT');";

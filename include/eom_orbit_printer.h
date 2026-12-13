@@ -70,6 +70,7 @@ private:
   eom::JulianDate m_jdStop;
   eom::Duration m_dtOut;
   eom::EphemFrame m_frame;
+  bool m_cartesian;
 
   std::shared_ptr<eom::Ephemeris> m_eph;
 };

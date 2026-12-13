@@ -48,9 +48,23 @@ const std::unordered_map<std::string, double> per_du = {
  *
  * @return  Angle in radians
  */
-constexpr double operator"" _deg(long double degrees) noexcept
+constexpr double operator""_deg(long double degrees) noexcept
 {
   return utl_const::rad_per_deg*degrees;
+}
+
+/**
+ * Conversion of DU to DU is helpful to clarify code:  E.g.,
+ * 1_du + 500_km would be a distance at an altitude of approximately
+ * 500 km. above the earth
+ *
+ * @param  distance_units  Distance, in DU
+ *
+ * @return  Distance in DU
+ */
+constexpr double operator""_du(long double distance_units) noexcept
+{
+  return distance_units;
 }
 
 /**
@@ -58,7 +72,7 @@ constexpr double operator"" _deg(long double degrees) noexcept
  *
  * @return  Distance in DU
  */
-constexpr double operator"" _km(long double kilometers) noexcept
+constexpr double operator""_km(long double kilometers) noexcept
 {
   return phy_const::du_per_km*kilometers;
 }
@@ -68,9 +82,22 @@ constexpr double operator"" _km(long double kilometers) noexcept
  *
  * @return  Velocity in DU/TU
  */
-constexpr double operator"" _kms(long double km_sec) noexcept
+constexpr double operator""_kms(long double km_sec) noexcept
 {
   return phy_const::du_per_km*km_sec*phy_const::sec_per_tu;
+}
+
+/**
+ * Conversion of TU to TU is helpful to clarify code:
+ *  E.g., 1_tu + 500_sec is more self explanatory than 1 + 500_sec
+ *
+ * @param  time_units  Duration in, in TU
+ *
+ * @return  Duration in TU
+ */
+constexpr double operator""_tu(long double time_units) noexcept
+{
+  return time_units;
 }
 
 /**
@@ -78,7 +105,7 @@ constexpr double operator"" _kms(long double km_sec) noexcept
  *
  * @return  Duration in TU
  */
-constexpr double operator"" _day(long double days) noexcept
+constexpr double operator""_day(long double days) noexcept
 {
   return phy_const::tu_per_day*days;
 }
@@ -88,7 +115,7 @@ constexpr double operator"" _day(long double days) noexcept
  *
  * @return  Duration in TU
  */
-constexpr double operator"" _min(long double minutes) noexcept
+constexpr double operator""_min(long double minutes) noexcept
 {
   return phy_const::tu_per_min*minutes;
 }
@@ -98,7 +125,7 @@ constexpr double operator"" _min(long double minutes) noexcept
  *
  * @return  Duration in TU
  */
-constexpr double operator"" _sec(long double seconds) noexcept
+constexpr double operator""_sec(long double seconds) noexcept
 {
   return phy_const::tu_per_sec*seconds;
 }

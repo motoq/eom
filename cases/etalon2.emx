@@ -17,10 +17,10 @@ CelestialEphemerides moon sun mercury venus mars
 DistanceUnits  Kilometers;
 TimeUnits Seconds;
 PropagatorConfig  grav_srp  GravityModel  Standard 40 40
-                            MoonGravity  Ephemeris
-                            SunGravity   Ephemeris
-                            OtherGravity
-                            SRP Spherical 2.225 0.000125
+                            #MoonGravity  Ephemeris
+                            #SunGravity   Ephemeris
+                            #OtherGravity
+                            #SRP Spherical 2.225 0.000125
                             Integrator  GJ Seconds 0;
 #                             Integrator  Adams4 Seconds 0;
 Orbit  etalon2  SP  GD 2019  2 3  0  0  0.00
@@ -31,6 +31,6 @@ EphemerisFile nsgf_etalon2h  SP3c Hermite nsgf.orb.etalon2.190209.v70.sp3;
 EphemerisFile nsgf_etalon2t  SP3c Chebyshev nsgf.orb.etalon2.190209.v70.sp3;
 TimeUnits Minutes;
 OutputRate Minutes 5;
-Command PrintRange etalon2 nsgf_etalon2t etalon2t_rng;
+#Command PrintRange etalon2 nsgf_etalon2t etalon2t_rng;
 Command PrintRangeSpectrum nsgf_etalon2h etalon2 etalon2h_rngfft;
 Command PrintRTC nsgf_etalon2h etalon2 etalon2h_rtc;
