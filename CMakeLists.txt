@@ -35,6 +35,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(SOURCES
   src/SGP4.cpp
   src/Vinti6.c
+  src/eom_check_interp.cpp
   src/eom_config.cpp
   src/eom_command_builder.cpp
   src/eom_ephem_printer.cpp

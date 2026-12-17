@@ -52,14 +52,24 @@ public:
    * Perform final validation of command before potentially
    * computationally intensive processing takes place along
    * with obtaining required resources that have already been
-   * generated.
+   * generated.  If the other validate function is overriden, this
+   * one most likely should be set to do-nothing in the derived class.
    *
-   * @param  List of ephemeris sources
+   * @param  ephemerides  List of ephemeris sources
    */
   virtual void validate(
       const std::unordered_map<
           std::string, std::shared_ptr<eom::Ephemeris>>& ephemerides) = 0;
 
+  /**
+   * This virtual function defaults to do-nothing, allowing the user
+   * to ignore it if the orbit definition and reference frame
+   * transformation service is not needed by the command.
+   *
+   * @param  ephemerides  List of ephemeris sources
+   * @param  Orbit definitions
+   * @param  ECI/ECF transformation service
+   */
   virtual void validate(
       const std::unordered_map<
           std::string, std::shared_ptr<eom::Ephemeris>>&,

@@ -15,6 +15,7 @@
 #include <stdexcept>
 
 #include <eom_config.h>
+#include <eom_check_interp.h>
 #include <eom_ephem_printer.h>
 #include <eom_f2i_msg_cmd.h>
 #include <eom_orbit_printer.h>
@@ -61,6 +62,10 @@ std::unique_ptr<EomCommand> buildCommand(std::deque<std::string>& tokens,
   } else if (command_str == "TransferOrbit") {
     std::unique_ptr<EomCommand> command =
         std::make_unique<EomXferOrbit>(tokens, cfg);
+    return command;
+  } else if (command_str == "CheckInterpolation") {
+    std::unique_ptr<EomCommand> command =
+        std::make_unique<EomCheckInterp>(tokens, cfg);
     return command;
   } else {
     throw std::invalid_argument(
