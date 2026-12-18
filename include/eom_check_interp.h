@@ -73,6 +73,7 @@ public:
 private:
     // During construction
   std::string m_orbit_name;
+    // Polynomial duration
   eom::Duration m_poly_dur;
 
     // Set during validate()
