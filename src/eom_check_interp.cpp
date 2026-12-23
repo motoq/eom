@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cmath>
 #include <deque>
+#include <iomanip>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
@@ -100,6 +101,9 @@ void EomCheckInterp::execute() const
 {
   using namespace utl_units;
 
+  std::ios saved_cout(nullptr);
+  saved_cout.copyfmt(std::cout);
+
   auto jdStart = std::max(m_eph->getBeginTime(), m_f2i->getBeginTime());
   auto jdStop = std::min(m_eph->getEndTime(), m_f2i->getEndTime());
 
@@ -119,12 +123,10 @@ void EomCheckInterp::execute() const
     jdStop += m_poly_dur*(-1.0);
   }
 
-  std::cout << "\n\nSampling " << m_orbit_name << '\n' << kep_oe <<
-           "\n  from "
-            << jdStart.to_string() << " to " << jdStop << " ("
+  std::cout << "\n\nSampling " << m_orbit_name <<
+           "\n  from " << jdStart.to_string() << " to " << jdStop << " ("
             << static_cast<int>(std::round(
                    (jdStop - jdStart)*utl_const::min_per_day)) << " minutes)";
-
 
 
     // Create force model for SP propagator that generates
@@ -218,13 +220,16 @@ void EomCheckInterp::execute() const
     jdStart += dt_coarse;
   }
 
-  std::cout << "\n\nUsing " << phy_const::min_per_tu*m_poly_dur.getTu()
+  std::cout << std::fixed << std::setprecision(2);
+  std::cout << "\nUsing " << phy_const::min_per_tu*m_poly_dur.getTu()
             << " minute duration Hermite polynomial";
+  std::cout << std::fixed << std::setprecision(6);
   std::cout << "\nMax position error is "
             << phy_const::m_per_du*dp_max << " meters";
   std::cout << "\nMax velocity error is "
             << phy_const::m_per_du*phy_const::tu_per_sec*dv_max << " meter/sec";
 
+  std::cout.copyfmt(saved_cout);
   std::cout << '\n';
   
 

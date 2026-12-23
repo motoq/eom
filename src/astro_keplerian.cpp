@@ -411,8 +411,9 @@ std::ostream& operator<<(std::ostream& out, const Keplerian& kep)
                 phy_const::min_per_tu*kep.getPeriod() << " minutes)" <<
                 std::setprecision(3) <<
                 "\n  a: " << phy_const::km_per_du*oe[0] << " km" <<
-               std::setprecision(6) <<
+               std::setprecision(5) <<
                "  e: " << oe[1] <<
+               std::setprecision(6) <<
                "  i: " << utl_const::deg_per_rad*oe[2] << "\u00B0" <<
                "  o: " << utl_const::deg_per_rad*oe[3] << "\u00B0" <<
                "  w: " << utl_const::deg_per_rad*oe[4] << "\u00B0" <<
@@ -421,7 +422,7 @@ std::ostream& operator<<(std::ostream& out, const Keplerian& kep)
                utl_const::deg_per_rad*kep.getMeanAnomaly() << "\u00B0" <<
                "  E: " <<
                utl_const::deg_per_rad*kep.getEccentricAnomaly() << "\u00B0" <<
-               std::setprecision(3) <<
+               std::setprecision(6) <<
                "\n    {" << phy_const::km_per_du*cart(0) << "  " <<
                             phy_const::km_per_du*cart(1) << "  " <<
                             phy_const::km_per_du*cart(2) << "} km" <<

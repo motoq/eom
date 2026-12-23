@@ -8,8 +8,6 @@
 
 #include <cal_time_indexer.h>
 
-#include <iostream>
-
 #include <vector>
 #include <utility>
 #include <algorithm>
@@ -52,25 +50,6 @@ TimeIndexer::TimeIndexer(std::vector<std::pair<JulianDate, JulianDate>> times,
     }
     jd += m_dt;
   }
-
-/*
-  jd = m_jd0;
-  while (jd < m_times.back().second) {
-    auto dur = jd - m_jd0;
-    unsigned long ndx = static_cast<unsigned long>(m_n*(dur/m_dur));
-    if (imap.size() <= ndx) {
-      ndx = imap.size() - 1UL;
-    }
-    if (m_times[imap[ndx]].second < jd) {
-      std::cout << '\n' << jd.to_str() << "  " <<
-                           m_times[imap[ndx]].second.to_str();
-    }
-    std::cout << '\n' << ndx;
-    jd += 0.5*m_dt;
-  }
-  std::cout << "\nMax Dt (sec): " << m_dt*utl_const::sec_per_day;
-*/
-
 }
 
 
