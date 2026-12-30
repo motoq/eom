@@ -40,7 +40,6 @@ namespace eom_app {
 EomCheckInterp::EomCheckInterp(std::deque<std::string>& tokens,
                                const EomConfig& cfg)
 {
-  // starlette Hermite Minutes 2
   using namespace std::string_literals;
 
   if (tokens.size() != 4) {
@@ -58,6 +57,7 @@ EomCheckInterp::EomCheckInterp(std::deque<std::string>& tokens,
   }
 
     // Poly type is just a placeholder for now
+    // The tool should have options for all supported polynomial types
   if (tokens[0] != "Hermite") {
     throw std::invalid_argument("EomCheckInterp::EomCheckInterp() "s +
                                 "Invalid nterpolation type  " + tokens[0]);
@@ -78,6 +78,7 @@ void EomCheckInterp::validate(const std::unordered_map<
     std::string, std::shared_ptr<eom::Ephemeris>>&)
 {
 }
+
 
 void EomCheckInterp::validate(const std::unordered_map<
       std::string, std::shared_ptr<eom::Ephemeris>>& ephemerides,
@@ -131,6 +132,10 @@ void EomCheckInterp::execute() const
 
     // Create force model for SP propagator that generates
     // the "truth" ephemeris
+    //   - 12x12 gravity model
+    //   - Meeus 3rd body Moon
+    //   - Meeus 3rd body Sun
+    //   - Adams 4th with 15 second fixed step size
   auto forceModel = std::make_unique<eom::GravityStd>(12, 12);
   auto deq = std::make_unique<eom::Deq>(std::move(forceModel), m_f2i);
     // Third body
@@ -178,9 +183,8 @@ void EomCheckInterp::execute() const
   double dp_max {0.0};
   double dv_max {0.0};
 
-
   while (jdStart <= jdStop) {
-     // Start and stop times
+      // Start and stop times
     auto jd1 = jdStart;
     auto jd2 = jd1 + m_poly_dur;
       // Positions and velocities

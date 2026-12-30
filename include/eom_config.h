@@ -230,7 +230,11 @@ private:
   eom::JulianDate jdDataStart;
   eom::JulianDate jdDataStop;
   eom::Duration dtEcfEci;
-  eom::Duration dtOut;
+    // Must init to nonzero otherwise not indicating
+    // an output rate during the scenario definition
+    // will result in an infinite loop with possible
+    // unbound (file) output size.
+  eom::Duration dtOut {1.0};
 
   std::set<std::string> m_orbit_names;
   std::vector<std::string> m_celestial_names;

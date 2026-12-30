@@ -13,7 +13,7 @@ project (eomx)
 # is appropriate, otherwise, leave the following "set" line commented
 # out:
 
-set(USE_GENPL TRUE)
+set(USE_GENPL FALSE)
 set(EXECUTION_PAR TRUE)
 
 if (${USE_GENPL})
